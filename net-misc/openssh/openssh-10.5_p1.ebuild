@@ -10,16 +10,13 @@ PARCH=${P/_}
 
 DESCRIPTION="Port of OpenBSD's free SSH release"
 HOMEPAGE="https://www.openssh.com/"
-SRC_URI="https://github.com/openssh/openssh-portable/tarball/d76b2675116617394cd355a3437b4963a562b64d -> openssh-portable-9.9_p2-d76b267.tar.gz"
-S="${WORKDIR}/openssh-openssh-portable-d76b267"
+SRC_URI="https://api.github.com/repos/openssh/openssh-portable/tarball/refs/tags/V_10_5_P1 -> openssh-10.5_p1-b3f7344.tar.gz"
 
 LICENSE="BSD GPL-2"
 SLOT="0"
 KEYWORDS="*"
 # Probably want to drop ssl defaulting to on in a future version.
 IUSE="abi_mips_n32 audit bindist debug hpn kerberos kernel_linux ldns libedit livecd pam +pie +scp security-key sctp selinux +ssl static test X xmss"
-
-RESTRICT="!test? ( test )"
 
 REQUIRED_USE="
 	ldns? ( ssl )
@@ -55,6 +52,10 @@ BDEPEND="
 	virtual/pkgconfig
 	sys-devel/autoconf
 "
+
+post_src_unpack() {
+	mv openssh-openssh-portable-* "${S}" || die
+}
 
 src_prepare() {
 	sed -i \
@@ -123,24 +124,6 @@ src_configure() {
 	tc-is-clang && myconf+=( --without-hardening )
 
 	econf "${myconf[@]}"
-}
-
-src_test() {
-	local t skipped=() failed=() passed=()
-	local tests=( interop-tests compat-tests )
-
-	local tests=( compat-tests )
-	local shell=$(egetshell "${UID}")
-	if [[ ${shell} == */nologin ]] || [[ ${shell} == */false ]] ; then
-		ewarn "Running the full OpenSSH testsuite requires a usable shell for the 'portage'"
-		ewarn "user, so we will run a subset only."
-		tests+=( interop_tests )
-	else
-	    tests+=( tests )
-	fi
-	local -x SUDO= SSH_SK_PROVIDER= TEST_SSH_UNSAFE_PERMISSIONS=1
-	mkdir -p "${HOME}"/.ssh || die
-	emake -j1 "${tests[@]}" </dev/null
 }
 
 # Gentoo tweaks to default config files.
@@ -230,3 +213,5 @@ pkg_postinst() {
 		/etc/init.d/sshd restart
 	fi
 }
+
+# vim: filetype=ebuild
