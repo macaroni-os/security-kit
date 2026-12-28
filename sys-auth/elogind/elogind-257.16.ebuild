@@ -14,7 +14,7 @@ KEYWORDS="*"
 PATCHES=(
 	"${FILESDIR}/elogind-257.16-nodocs.patch"
 )
-IUSE="+acl audit cgroup-hybrid debug doc +efi +pam +policykit varlink
+IUSE="+acl audit cgroup-hybrid debug doc +efi +pam +policykit +varlink
 nss userdb static-libs
 "
 REQUIRED_USE="userdb? ( varlink )
